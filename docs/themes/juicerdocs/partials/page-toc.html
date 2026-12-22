@@ -1,6 +1,6 @@
 {{ if .tocList }}
-  <nav id="juicerdocs-page-toc" aria-label="On this page" class="juicerdocs-toc-wrap">
-    <p class="juicerdocs-toc-title">On this page</p>
+  <nav id="juicerdocs-page-toc" aria-labelledby="juicerdocs-toc-title" class="juicerdocs-toc-wrap">
+    <p id="juicerdocs-toc-title" class="juicerdocs-toc-title">{{ i18n .page.lang 'toc_title' }}</p>
     <ul class="juicerdocs-toc">
       {{ partial 'page-toc-list' .tocList }}
     </ul>

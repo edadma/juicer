@@ -1,0 +1,122 @@
+/* ============================================================
+ * 16. Print
+ *
+ * A page on paper is its article: no navigation, no controls, black on white
+ * whichever mode the screen is in. Last in the cascade, and `html` in the
+ * token rule outranks both the dark palette and a site's own.
+ * ============================================================ */
+
+@media print {
+  @page { margin: 16mm 15mm; }
+
+  html:root {
+    --bg: #ffffff;
+    --bg-soft: #ffffff;
+    --surface: #f2f2f2;
+    --surface-2: #ffffff;
+    --border: #b3b3b3;
+    --border-soft: #d4d4d4;
+    --fg: #000000;
+    --fg-soft: #1a1a1a;
+    --muted: #4d4d4d;
+    --brand: #000000;
+    --brand-strong: #000000;
+    --brand-soft: #f2f2f2;
+    --brand-text: #000000;
+    --accent: #000000;
+    --leaf: #000000;
+    --code-bg: #ffffff;
+    --code-fg: #000000;
+    --code-border: #b3b3b3;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    color-scheme: light;
+  }
+
+  body { font-size: 10.5pt; }
+
+  .juicerdocs-topbar,
+  .juicerdocs-sidebar-aside,
+  .juicerdocs-sidebar-backdrop,
+  .juicerdocs-rail-aside,
+  .juicerdocs-breadcrumbs,
+  .juicerdocs-edit,
+  .juicerdocs-prevnext,
+  .juicerdocs-hero-actions,
+  .juicerdocs-search-modal,
+  .juicerdocs-heading-link,
+  .juicerdocs-copy,
+  .juicer-tabs-bar,
+  .juicer-youtube { display: none !important; }
+
+  .juicerdocs-page { display: block; max-width: none; }
+  .juicerdocs-main { padding: 0; }
+  .juicerdocs-page .juicerdocs-content { max-width: none; font-size: 10.5pt; line-height: 1.5; }
+  .juicerdocs-hero::before { display: none; }
+  .juicerdocs-page .juicerdocs-hero { padding: 0 0 1rem; }
+  .juicerdocs-grad { background: none; color: inherit; }
+  .juicerdocs-footer { margin-top: 2rem; }
+
+  .juicerdocs-content h1 { font-size: 20pt; }
+  .juicerdocs-content h2 { font-size: 15pt; margin-top: 1.75rem; }
+  .juicerdocs-content h3 { font-size: 12.5pt; margin-top: 1.25rem; }
+  .juicerdocs-content h4 { font-size: 11pt; margin-top: 1rem; }
+
+  .juicerdocs-content :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+  .juicerdocs-content p,
+  .juicerdocs-content li { orphans: 3; widows: 3; }
+  .juicerdocs-content :is(img, figure, tr, .juicer-callout, .callout, .juicerdocs-card) { break-inside: avoid; }
+
+  /* 80 columns fit the text width of A4 and Letter at this size, so only
+     longer lines wrap; clipping them would lose part of a command. */
+  .juicerdocs-content pre,
+  .juicerdocs-content .juicer-filetree {
+    font-size: 8.5pt;
+    line-height: 1.4;
+    padding: 0.5rem 0.625rem;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .juicerdocs-content pre[data-language] { padding-top: 0.5rem; }
+  .juicerdocs-content pre[data-language]::before { display: none; }
+  .juicerdocs-content pre code { white-space: pre-wrap; }
+  /* Weight and slant carry the highlighting; a dark-mode colour would be
+     unreadable on paper. */
+  .juicerdocs-content pre [class^="hl-"] { color: inherit !important; }
+
+  .juicerdocs-content :not(pre) > code { background: none; border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+
+  .juicerdocs-content div.juicerdocs-table-scroll { overflow: visible; }
+  .juicerdocs-content table { font-size: 9pt; }
+  .juicerdocs-content thead { display: table-header-group; }
+  .juicerdocs-content :is(th, td) { padding: 0.25rem 0.5rem; }
+
+  /* The address of every link that leaves the site. */
+  .juicerdocs-content a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+  /* A link whose text already is the address (marked by the script). */
+  .juicerdocs-content a[data-bare-url]::after { content: none; }
+
+  /* Everything folded or behind a tab is printed. The script opens <details>
+     as well, for browsers without ::details-content. */
+  .juicerdocs-content details::details-content {
+    content-visibility: visible;
+    block-size: auto;
+  }
+  .juicer-tabs { overflow: visible; }
+  .juicer-tabs > .juicer-tab-panel.juicer-tab-panel { display: block !important; }
+  .juicer-tabs:not([data-juicer-tabs]) > .juicer-tab-panel::before {
+    content: attr(data-tab-label);
+    display: block;
+    font-weight: 600;
+  }
+
+  /* Callout icons are painted backgrounds, which printers leave out. */
+  .juicerdocs-content :is(.juicer-callout, .callout) { padding-left: 1rem; border-left: 3px solid #000000; }
+  .juicerdocs-content :is(.juicer-callout, .callout)::before { display: none; }
+}

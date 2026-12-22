@@ -1,0 +1,78 @@
+<!-- Marks the current page in the sidebar and makes its sections collapsible.
+     Inline, directly after the sidebar, so it runs before the first paint and
+     sections never fold up in front of the reader. The markup arrives fully
+     open and the buttons are created here: without JavaScript every link
+     stays visible.
+
+     Sections start folded except those on the path to the current page. Set
+     `sidebarOpen = true` under [juicerdocs] to start with all of them open.
+     A section the reader opens or folds stays that way for the browser tab. -->
+<script>
+  (function () {
+    var nav = document.getElementById('juicerdocs-sidebar');
+    if (!nav) return;
+    var startOpen = {{ if .site.juicerdocs.sidebarOpen }}true{{ else }}false{{ end }};
+    var KEY = 'juicerdocs-sidebar-sections';
+    var chosen = {};
+    try { chosen = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+
+    var here = location.pathname.replace(/\/+$/, '/') || '/';
+    nav.querySelectorAll('[data-juicerdocs-nav-link]').forEach(function (a) {
+      if ((a.getAttribute('href').replace(/\/+$/, '/') || '/') === here) {
+        a.classList.add('is-active');
+        a.setAttribute('aria-current', 'page');
+      }
+    });
+
+    var count = 0;
+    nav.querySelectorAll('li').forEach(function (li) {
+      var head = li.querySelector(':scope > .juicerdocs-nav-heading, :scope > .juicerdocs-nav-link');
+      var lists = li.querySelectorAll(':scope > .juicerdocs-nav-children');
+      if (!head || !lists.length) return;
+
+      count += 1;
+      var body = document.createElement('div');
+      body.id = 'juicerdocs-nav-group-' + count;
+      lists.forEach(function (ul) { body.appendChild(ul); });
+      li.appendChild(body);
+
+      var row = document.createElement('div');
+      row.className = 'juicerdocs-nav-row';
+      li.insertBefore(row, head);
+      row.appendChild(head);
+      head.id = 'juicerdocs-nav-head-' + count;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'juicerdocs-nav-toggle';
+      btn.setAttribute('aria-labelledby', head.id);
+      btn.setAttribute('aria-controls', body.id);
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>';
+      row.appendChild(btn);
+
+      function show(open) {
+        btn.setAttribute('aria-expanded', String(open));
+        body.hidden = !open;
+      }
+      function toggle() {
+        var open = body.hidden;
+        show(open);
+        chosen[key] = open;
+        try { sessionStorage.setItem(KEY, JSON.stringify(chosen)); } catch (e) {}
+      }
+
+      // The section holding the current page is always open on arrival: a
+      // reader must be able to see where they are.
+      var key = head.getAttribute('href') || head.textContent;
+      var current = !!li.querySelector('.is-active');
+      show(current || (key in chosen ? chosen[key] : startOpen));
+
+      btn.addEventListener('click', toggle);
+      // A `nav` label is not a link, so the whole label can fold its group.
+      if (!head.hasAttribute('href')) {
+        head.classList.add('is-label');
+        head.addEventListener('click', toggle);
+      }
+    });
+  })();
+</script>

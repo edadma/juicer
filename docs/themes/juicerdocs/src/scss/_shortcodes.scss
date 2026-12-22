@@ -2,9 +2,16 @@
  * 11. Shortcodes
  * ============================================================ */
 
-/* ----- Callouts (note / tip / warning / danger) ----- */
+/* ----- Callouts (note / tip / important / warning / danger) -----
+ *
+ * Two spellings, one look: the shortcodes give .juicer-callout with a <strong>
+ * title and a .juicer-callout-body, and GitHub's `> [!NOTE]` gives .callout
+ * with .callout-title and .callout-content. GitHub's caution is the
+ * shortcode's danger, and the parser's own `[!INFO]` looks like a note. The native classes are matched inside the content
+ * column only, since `callout` is a name a site may well use elsewhere. */
 
-.juicer-callout {
+.juicer-callout,
+.juicerdocs-content .callout {
   position: relative;
   margin: 1.5rem 0;
   padding: 1rem 1rem 1rem 2.75rem;
@@ -13,7 +20,8 @@
   background: var(--callout-bg, var(--surface-2));
   color: var(--fg);
 }
-.juicer-callout::before {
+.juicer-callout::before,
+.juicerdocs-content .callout::before {
   content: "";
   position: absolute;
   left: 0.875rem;
@@ -30,79 +38,110 @@
   -webkit-mask-position: center;
           mask-position: center;
 }
-.juicer-callout > strong {
+.juicer-callout > strong,
+.juicerdocs-content .callout-title {
   display: block;
   font-weight: 600;
   margin-bottom: 0.25rem;
   color: var(--callout-accent, var(--fg));
 }
-.juicer-callout-body {
+.juicer-callout-body,
+.juicerdocs-content .callout-content {
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--fg-soft);
 }
-.juicer-callout-body > *:first-child { margin-top: 0; }
-.juicer-callout-body > *:last-child  { margin-bottom: 0; }
-.juicer-callout-body p { margin: 0.5rem 0; }
-.juicer-callout-body p:first-child { margin-top: 0; }
-.juicer-callout-body p:last-child  { margin-bottom: 0; }
-.juicer-callout-body code:not(pre code) {
-  font-family: var(--font-mono);
-  font-size: 0.875em;
-  padding: 0.1em 0.3em;
-  border-radius: var(--radius-sm);
-  background: rgb(from var(--callout-accent, var(--brand)) r g b / 0.15);
-  color: var(--callout-accent, var(--brand));
+.juicer-callout-body > *:first-child,
+.juicerdocs-content .callout-content > *:first-child { margin-top: 0; }
+.juicer-callout-body > *:last-child,
+.juicerdocs-content .callout-content > *:last-child  { margin-bottom: 0; }
+.juicer-callout-body p,
+.juicerdocs-content .callout-content p { margin: 0.5rem 0; }
+.juicer-callout-body p:first-child,
+.juicerdocs-content .callout-content p:first-child { margin-top: 0; }
+.juicer-callout-body p:last-child,
+.juicerdocs-content .callout-content p:last-child  { margin-bottom: 0; }
+.juicerdocs-content .juicer-callout-body :not(pre) > code,
+.juicerdocs-content .callout-content :not(pre) > code {
+  background: rgb(from var(--callout-accent, var(--brand)) r g b / 0.12);
+  border-color: rgb(from var(--callout-accent, var(--brand)) r g b / 0.2);
+  color: var(--fg);
 }
 
-.juicer-callout-note {
-  --callout-accent:  #2563eb;
+.juicer-callout-note,
+.juicerdocs-content .callout-note,
+.juicerdocs-content .callout-info {
+  --callout-accent:  #1d4ed8;
   --callout-bg:      #eff6ff;
   --callout-border:  #bfdbfe;
   --callout-icon:    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2'><path stroke-linecap='round' stroke-linejoin='round' d='M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'/></svg>");
 }
-[data-theme="dark"] .juicer-callout-note {
+[data-theme="dark"] .juicer-callout-note,
+[data-theme="dark"] .juicerdocs-content .callout-note,
+[data-theme="dark"] .juicerdocs-content .callout-info {
   --callout-accent: #60a5fa;
   --callout-bg:     rgba(37,99,235,0.10);
   --callout-border: rgba(37,99,235,0.35);
 }
 
-.juicer-callout-tip {
-  --callout-accent: #16a34a;
+.juicer-callout-tip,
+.juicerdocs-content .callout-tip {
+  --callout-accent: #166534;
   --callout-bg:     #f0fdf4;
   --callout-border: #bbf7d0;
   --callout-icon:   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2'><path stroke-linecap='round' stroke-linejoin='round' d='M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547Z'/></svg>");
 }
-[data-theme="dark"] .juicer-callout-tip {
+[data-theme="dark"] .juicer-callout-tip,
+[data-theme="dark"] .juicerdocs-content .callout-tip {
   --callout-accent: #4ade80;
   --callout-bg:     rgba(22,163,74,0.10);
   --callout-border: rgba(22,163,74,0.35);
 }
 
-.juicer-callout-warning {
-  --callout-accent: #ca8a04;
+.juicer-callout-warning,
+.juicerdocs-content .callout-warning {
+  --callout-accent: #854d0e;
   --callout-bg:     #fefce8;
   --callout-border: #fde68a;
   --callout-icon:   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2'><path stroke-linecap='round' stroke-linejoin='round' d='M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3Z'/></svg>");
 }
-[data-theme="dark"] .juicer-callout-warning {
+[data-theme="dark"] .juicer-callout-warning,
+[data-theme="dark"] .juicerdocs-content .callout-warning {
   --callout-accent: #facc15;
   --callout-bg:     rgba(202,138,4,0.10);
   --callout-border: rgba(202,138,4,0.35);
 }
 
-.juicer-callout-danger {
-  --callout-accent: #dc2626;
+.juicer-callout-danger,
+.juicerdocs-content .callout-caution,
+.juicerdocs-content .callout-danger {
+  --callout-accent: #b91c1c;
   --callout-bg:     #fef2f2;
   --callout-border: #fecaca;
   --callout-icon:   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2'><path stroke-linecap='round' stroke-linejoin='round' d='M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'/></svg>");
 }
-[data-theme="dark"] .juicer-callout-danger {
+[data-theme="dark"] .juicer-callout-danger,
+[data-theme="dark"] .juicerdocs-content .callout-caution,
+[data-theme="dark"] .juicerdocs-content .callout-danger {
   --callout-accent: #f87171;
   --callout-bg:     rgba(220,38,38,0.10);
   --callout-border: rgba(220,38,38,0.35);
 }
 
+/* GitHub only: there is no shortcode for it. A fixed violet like GitHub's, not
+   the accent: a site whose accent is green would show it as a tip. */
+.juicerdocs-content .callout-important {
+  --callout-accent: #6f1f9e;
+  --callout-bg:     #faf5ff;
+  --callout-border: #e9d5ff;
+  --callout-icon:   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2'><path stroke-linecap='round' stroke-linejoin='round' d='M12 7v4m0 3h.01M4.5 4.5h15v13h-6l-4 3.5v-3.5h-5v-13Z'/></svg>");
+}
+
+[data-theme="dark"] .juicerdocs-content .callout-important {
+  --callout-accent: #c084fc;
+  --callout-bg:     rgba(147,51,234,0.10);
+  --callout-border: rgba(147,51,234,0.40);
+}
 
 /* ----- Steps ----- */
 
@@ -172,18 +211,28 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   cursor: pointer;
-  transition: color 0.1s, border-color 0.1s;
+  transition: color 0.15s, border-color 0.15s;
 }
+.juicer-tabs-button:focus-visible { outline-offset: -2px; }
 .juicer-tabs-button:hover { color: var(--fg); }
 .juicer-tabs-button.is-active {
   color: var(--brand);
   border-bottom-color: var(--brand);
 }
-.juicer-tab-panel {
-  padding: 1rem 1.25rem;
-  display: none;
+.juicer-tab-panel { padding: 1rem 1.25rem; }
+/* The script removes data-juicer-tabs once the buttons are there. Until then,
+   and always without JavaScript, every panel shows under its own label. */
+.juicer-tabs:not([data-juicer-tabs]) > .juicer-tab-panel:not(.is-active) { display: none; }
+.juicer-tabs[data-juicer-tabs] > .juicer-tab-panel::before {
+  content: attr(data-tab-label);
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg);
 }
-.juicer-tab-panel.is-active { display: block; }
+.juicer-tab-panel > :first-child { margin-top: 0; }
+.juicer-tab-panel > :last-child  { margin-bottom: 0; }
 
 
 /* ----- Filetree ----- */
@@ -276,7 +325,7 @@
   font-weight: 500;
   border-radius: 9999px;
   background: var(--brand-soft);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 

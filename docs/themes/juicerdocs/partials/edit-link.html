@@ -1,0 +1,31 @@
+{{ // "Edit this page", shown when `[juicerdocs] editURL` is set: the web address
+   // of the content directory in the repository's editor, for example
+   // `https://github.com/you/project/edit/main/docs/content/`.
+   //
+   // The file's path is the page's source directory below `contentDir` plus its
+   // slug. A page whose file name cannot be told from its URL (`[permalinks]`
+   // moved it, or it is not a `.md` file) gives its own address with `editURL` in
+   // frontmatter; `editURL: false` leaves the link out. }}
+{{ if .site.juicerdocs.editURL and .page.editURL != false }}
+  {{ href := '' }}
+  {{ if .page.editURL }}
+    {{ href := .page.editURL }}
+  {{ else }}
+    {{ stem := .page.slug }}
+    {{ if .page.isSection }}{{ stem := .site.folderContent }}{{ end }}
+    {{ parts := split (join '' ['/', .site.contentDir, '/']) (join '' [.__bundleSrc, '/', stem, '.md']) }}
+    {{ if (length parts) > 1 }}
+      {{ base := .site.juicerdocs.editURL }}
+      {{ if not (endsWith '/' base) }}{{ base := join '' [base, '/'] }}{{ end }}
+      {{ href := join '' [base, last parts] }}
+    {{ end }}
+  {{ end }}
+  {{ if href != '' }}
+  <p class="juicerdocs-edit">
+    <a href="{{ href }}" class="juicerdocs-edit-link">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15.2 5.2 3.6 3.6M4 20l.9-4.2L16.7 4a1.8 1.8 0 0 1 2.6 0l.7.7a1.8 1.8 0 0 1 0 2.6L8.2 19.1 4 20Z"/></svg>
+      {{ i18n .page.lang 'edit_page' }}
+    </a>
+  </p>
+  {{ end }}
+{{ end }}

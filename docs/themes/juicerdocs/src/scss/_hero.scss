@@ -17,6 +17,16 @@
     radial-gradient(800px 400px at 20% 0%,  var(--brand-soft), transparent 60%),
     radial-gradient(600px 300px at 90% 30%, rgb(from var(--accent) r g b / 0.10), transparent 60%);
   z-index: -1;
+  /* Fade the tint out before the edges, so it reads as light on the page
+     rather than as a coloured box. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to bottom, #000 55%, transparent);
+          mask-image:
+    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to bottom, #000 55%, transparent);
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
 }
 
 .juicerdocs-hero-meta {
@@ -48,6 +58,7 @@
   line-height: 1.05;
   letter-spacing: -0.025em;
   font-size: clamp(2.25rem, 5.5vw, 3.5rem);
+  text-wrap: balance;
   color: var(--fg);
 }
 
@@ -95,7 +106,7 @@
   display: block;
   padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--surface-2);
   color: var(--fg);
   text-decoration: none;
@@ -104,7 +115,7 @@
 .juicerdocs-card:hover {
   border-color: var(--brand);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   text-decoration: none;
 }
 .juicerdocs-card-icon {
@@ -128,7 +139,7 @@
   margin-top: 0.25rem;
   font-size: 0.875rem;
   color: var(--muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 /* Splash layout — frontmatter `splash: true` (set on `_index.md` for
@@ -139,9 +150,10 @@
 .juicerdocs-page-splash .juicerdocs-content {
   max-width: 64rem;
 }
+.juicerdocs-page-splash .juicerdocs-main { padding-top: 0; }
 .juicerdocs-page-splash .juicerdocs-hero {
   text-align: center;
-  padding-top: 5rem;
+  padding-top: 6rem;
   padding-bottom: 3rem;
 }
 /* Splash hero stacks the logo above the version label, centered. */
@@ -167,6 +179,8 @@
 }
 @media (min-width: 1024px) {
   .juicerdocs-page-splash .juicerdocs-cards { grid-template-columns: 1fr 1fr 1fr; }
+  /* Four cards make two even rows, not three and a leftover. */
+  .juicerdocs-page-splash .juicerdocs-cards:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; }
 }
 
 .juicerdocs-section-heading {
@@ -176,7 +190,7 @@
   color: var(--fg);
 }
 
-.juicerdocs-page-list {
+.juicerdocs-content .juicerdocs-page-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -231,7 +245,7 @@
 }
 .juicer-btn-secondary:hover {
   border-color: var(--brand);
-  color: var(--brand);
+  color: var(--brand-text);
 }
 
 .juicerdocs-lead {

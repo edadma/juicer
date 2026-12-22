@@ -48,4 +48,24 @@ hr {
   margin: 2rem 0;
 }
 
+/* One keyboard-focus ring for everything that can take focus. Pointer clicks
+   do not show it. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .juicerdocs-card:hover,
+  .juicerdocs-prevnext-card:hover,
+  .juicer-github:hover,
+  .juicer-btn:active { transform: none !important; }
+}
+
 ::selection { background: var(--brand-soft); color: var(--brand-strong); }

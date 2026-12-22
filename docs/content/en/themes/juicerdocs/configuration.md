@@ -67,6 +67,29 @@ The default value points at the bundled `juicer-logo.png` shipped with the theme
 
 The hero also shows a secondary "Star on GitHub" button when the top-level `repoURL` is set (see [Theming reference → Site-wide chrome keys](/reference/theming/#site-wide-chrome-keys)). When **both** are off — `getStarted` unset and no `repoURL` — the action row collapses entirely and the hero ends at its summary paragraph (no reserved empty space).
 
+### Sidebar
+
+| Key                       | Type | Default | What |
+|---------------------------|------|---------|------|
+| `juicerdocs.sidebarOpen`  | bool | `false` | When true, every sidebar section starts open. By default only the sections leading to the current page do. |
+
+The sidebar follows the content tree, or the [`nav`](/reference/config/#navigation-nav) array when `site.toml` sets one. A `nav` label opens a group that holds the pages after it. A page that a `[permalinks]` rule moved to another URL is listed without a link.
+
+A reader can open or fold any section with the button beside its name, and the choice lasts for the browser tab. Without JavaScript every section is open.
+
+### Edit link
+
+| Key                  | Type   | Default | What |
+|----------------------|--------|---------|------|
+| `juicerdocs.editURL` | string | (unset) | The web address of your content directory in the repository's editor. When set, every page except the home page ends with an "Edit this page" link. |
+
+```toml
+[juicerdocs]
+editURL = "https://github.com/acme/project/edit/main/docs/content/"
+```
+
+The file's path below `contentDir` is added to it. The path is worked out from the page's URL, so give a page its own full address with `editURL` in frontmatter when a `[permalinks]` rule moves it or its file does not end in `.md`. `editURL: false` leaves the link out, for a generated page say.
+
 ### Brand colors (light mode)
 
 | Key                          | Type   | Default     | What |
@@ -94,6 +117,36 @@ These override the light-mode values when the user toggles dark mode (or the pag
 [= tip =]
 **Picking a palette.** A handy starting point: pick a brand hue, then derive `brandStrong` (≈10% darker), `brandSoft` (very light tint at ~10% lightness), `brandDark` (≈10% lighter — dark mode wants more luminance), `brandStrongDark` (slightly lighter still), `brandSoftDark` (transparent overlay at ~12% alpha). Tools like [oklch.com](https://oklch.com/) and [coolors.co](https://coolors.co/) make this fast.
 [= /tip =]
+
+## Card icons
+
+The home page shows a card for each top-level section. Name an icon in the section's `_index.md`:
+
+```yaml
+---
+title: Getting started
+icon: rocket
+---
+```
+
+The names are `rocket`, `book`, `code`, `terminal`, `server`, `settings`, `shield`, `lock`, `key`, `package`, `puzzle`, `lightbulb`, `compass`, `help`, `chart`, `bolt`, `swap`, `list`, `globe`, `cloud`, `database`, `palette`, `layers`, `users` and `document`. Any other name, or none, gives a neutral grid. To add your own, override `partials/card-icon.html`.
+
+## Terminal sessions
+
+Use the language `console` for a block that shows commands with their output. Its copy button takes only the lines starting with `$ `, without the prompt:
+
+```console
+$ juicer build \
+    -s docs
+$ ls _site
+index.html
+```
+
+A command goes on after a trailing backslash, and on lines starting with the shell's `> ` prompt. A block with no `$ ` line is copied whole.
+
+## Printing
+
+A printed page is its article alone, in black on white: no navigation or buttons, folded parts and tabs all shown, and the address after each external link. Code keeps 80 columns on A4 and Letter paper.
 
 ## Where the values land
 

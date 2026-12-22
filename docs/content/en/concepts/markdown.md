@@ -120,8 +120,8 @@ GFM-style callouts — `> [!NOTE]` / `> [!TIP]` / `> [!WARNING]` / `> [!IMPORTAN
 
 > [!WARNING]
 > The shortcode-based callouts (`\[= note =]…\[= /note =]`) and the markdown-native
-> callouts above produce different HTML. The shortcodes are themed by juicerdocs
-> directly; the native ones are styled by Tailwind's typography defaults.
+> callouts above produce different HTML, but juicerdocs gives both the same look.
+> The native form also reads well on GitHub, so prefer it in files read in both places.
 
 ## Auto heading IDs
 

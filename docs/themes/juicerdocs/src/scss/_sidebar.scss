@@ -13,7 +13,7 @@
 }
 
 .juicerdocs-nav-section {
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.875rem;
 }
 
 .juicerdocs-nav-heading {
@@ -27,8 +27,49 @@
   text-decoration: none;
   border-radius: var(--radius-md);
 }
+/* A label from `nav` in site.toml: it names a group and links nowhere, so a
+   click on it folds the group instead. */
+.juicerdocs-nav-heading.is-label { cursor: pointer; }
+
+/* The row a section's name shares with its fold button. The button exists
+   only when the script has run; without it the name fills the row alone. */
+.juicerdocs-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.juicerdocs-nav-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.juicerdocs-nav-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--muted);
+  border-radius: var(--radius-md);
+  transition: color 0.15s, background 0.15s;
+}
+.juicerdocs-nav-toggle:hover {
+  color: var(--brand-text);
+  background: var(--brand-soft);
+}
+.juicerdocs-nav-toggle svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform 0.15s;
+}
+.juicerdocs-nav-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+/* The columns clip what sticks out, so rings inside them are drawn inwards. */
+.juicerdocs-nav :focus-visible,
+.juicerdocs-toc :focus-visible { outline-offset: -2px; }
+
 .juicerdocs-nav-heading:hover {
-  color: var(--brand);
+  color: var(--brand-text);
   text-decoration: none;
 }
 /* Section heading is the active link when the user is on the
@@ -36,7 +77,7 @@
    colour treatment (without the border-left accent, since the heading
    sits outside the bordered child list). */
 .juicerdocs-nav-heading.is-active {
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--brand-soft);
 }
 
@@ -63,15 +104,15 @@
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   color: var(--fg-soft);
   text-decoration: none;
-  transition: color 0.1s, background 0.1s, border-color 0.1s;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
 }
 .juicerdocs-nav-link:hover {
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--brand-soft);
   text-decoration: none;
 }
 .juicerdocs-nav-link.is-active {
-  color: var(--brand);
+  color: var(--brand-text);
   background: var(--brand-soft);
   border-left-color: var(--brand);
   font-weight: 500;

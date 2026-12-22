@@ -2,8 +2,11 @@
  * juicerdocs — small client-side helpers.
  *
  *   - Mobile sidebar toggle (body[data-sidebar-open="true"]).
- *   - "Copy" buttons + language badges on every <pre> code block.
- *   - Mark active sidebar link based on current URL.
+ *   - "Copy" buttons + language badges on every <pre> code block; a
+ *     `console` block copies its commands without prompts or output.
+ *   - Permalinks on h2-h4 that copy the section's URL.
+ *   - A sideways scroller around tables too wide for the page.
+ *   - Unfold <details> while the page is printed.
  *   - Tabs widget (synthesizes button bar from panels).
  *   - Client-side search via /search.json.
  *   - "On this page" right-rail active-heading highlight via
@@ -13,26 +16,63 @@
  * (.is-active, .is-copied) and named component classes — no Tailwind
  * utility strings live in this file.
  *
+ * The sidebar's current-page mark and folding sections are set up by the
+ * `sidebar-init` partial instead, which has to run before the first paint.
+ *
  * Self-contained — no external dependencies.
  */
 
 (function () {
   "use strict";
 
+  // Words shown by this script, translated by baseof.html and handed over as
+  // data attributes on the <script> tag. The English here covers a site with
+  // its own baseof.html that does not pass them.
+  const words = Object.assign({
+    copy: "Copy",
+    copied: "Copied!",
+    copyError: "Error",
+    copyCode: "Copy code",
+    copyCommands: "Copy commands",
+    headingLink: "Copy link to section:",
+    table: "Table, scrolls sideways",
+  }, document.currentScript ? document.currentScript.dataset : {});
+
   // ===== Mobile sidebar overlay =====
   // Toggles `body[data-sidebar-open="true"]`, which the CSS uses to slide
   // the sidebar in from the left as a fixed overlay. Uses event delegation
   // so a missing element on this page doesn't matter; clicks elsewhere
   // (backdrop, nav links, Esc key) all close the sidebar.
+  //
+  // The toggle's aria-expanded follows the state. While the overlay is open
+  // the page behind it is inert, so Tab stays within the sidebar and topbar;
+  // closing gives focus back to the toggle.
+  const aside = document.querySelector(".juicerdocs-sidebar-aside");
+  const sidebarToggle = document.getElementById("juicerdocs-sidebar-toggle");
+  // A splash page has no sidebar, so the button would do nothing.
+  if (sidebarToggle && !aside) sidebarToggle.hidden = true;
+
+  function sidebarOpen() {
+    return document.body.getAttribute("data-sidebar-open") === "true";
+  }
   function setSidebar(open) {
+    if (!aside || open === sidebarOpen()) return;
     if (open) document.body.setAttribute("data-sidebar-open", "true");
     else      document.body.removeAttribute("data-sidebar-open");
+    if (sidebarToggle) sidebarToggle.setAttribute("aria-expanded", String(open));
+    document.querySelectorAll(".juicerdocs-main, .juicerdocs-footer").forEach((el) => { el.inert = open; });
+    if (open) {
+      const first = aside.querySelector("[aria-current]") || aside.querySelector("a, button");
+      if (first) first.focus();
+    } else if (sidebarToggle && aside.contains(document.activeElement)) {
+      sidebarToggle.focus();
+    }
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("#juicerdocs-sidebar-toggle")) {
       e.preventDefault();
       e.stopPropagation();
-      setSidebar(document.body.getAttribute("data-sidebar-open") !== "true");
+      setSidebar(!sidebarOpen());
       return;
     }
     if (e.target.closest(".juicerdocs-sidebar-backdrop")) {
@@ -44,6 +84,9 @@
     if (link) setSidebar(false);
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setSidebar(false); });
+  // Growing past the breakpoint shows the sidebar in place; drop the overlay
+  // state with it, or the page would stay inert.
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) setSidebar(false); });
 
   // ===== Sidebar scroll position persistence =====
   // Without this, every page navigation resets the sidebar's scroll to
@@ -60,7 +103,6 @@
   // closes — a fresh session starts at the top, matching user
   // expectations.
   const STORAGE_KEY = "juicerdocs-sidebar-scroll";
-  const aside = document.querySelector(".juicerdocs-sidebar-aside");
   if (aside) {
     try {
       const stored = sessionStorage.getItem(STORAGE_KEY);
@@ -78,6 +120,28 @@
   }
 
   // ===== Code block copy buttons + language badge =====
+  //
+  // A ```console block holds a terminal session: lines starting with "$ " are
+  // commands and the rest is output. Copying takes only the commands, without
+  // the prompt. A command continues on the next line after a trailing
+  // backslash, or on lines starting with the shell's "> " prompt. A block
+  // with no "$ " line is copied whole.
+  function sessionCommands(text) {
+    const out = [];
+    let continues = false;
+    let inCommand = false;
+    text.split("\n").forEach((line) => {
+      let command = null;
+      if (continues) command = line.replace(/^> /, "");
+      else if (/^\$ /.test(line)) command = line.slice(2);
+      else if (inCommand && /^> /.test(line)) command = line.slice(2);
+      inCommand = command !== null;
+      continues = inCommand && /(^|[^\\])(\\\\)*\\$/.test(command);
+      if (inCommand) out.push(command);
+    });
+    return out.length ? out.join("\n") : text;
+  }
+
   document.querySelectorAll("pre > code").forEach((code) => {
     const pre = code.parentElement;
     if (!pre || pre.dataset.juicerdocsCopyDone) return;
@@ -87,66 +151,170 @@
     const cls   = code.className || "";
     const match = cls.match(/language-(\S+)/);
     if (match) pre.dataset.language = match[1];
+    const session = !!match && match[1] === "console";
 
     const btn = document.createElement("button");
     btn.className = "juicerdocs-copy";
     btn.type = "button";
-    btn.setAttribute("aria-label", "Copy code");
-    btn.textContent = "Copy";
+    btn.setAttribute("aria-label", session ? words.copyCommands : words.copyCode);
+    btn.textContent = words.copy;
+    let timer = null;
     btn.addEventListener("click", async () => {
+      let done = true;
       try {
-        await navigator.clipboard.writeText(code.innerText);
-        btn.textContent = "Copied!";
-        btn.classList.add("is-copied");
-        setTimeout(() => {
-          btn.textContent = "Copy";
-          btn.classList.remove("is-copied");
-        }, 1500);
+        await navigator.clipboard.writeText(session ? sessionCommands(code.textContent) : code.innerText);
       } catch (e) {
-        btn.textContent = "Error";
+        done = false;
       }
+      btn.textContent = done ? words.copied : words.copyError;
+      btn.classList.toggle("is-copied", done);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        btn.textContent = words.copy;
+        btn.classList.remove("is-copied");
+      }, 1500);
     });
     pre.appendChild(btn);
+  });
+
+  // ===== Long inline code =====
+  // Inline code does not wrap; a span too long for a phone's line may.
+  document.querySelectorAll(".juicerdocs-content :not(pre) > code").forEach((code) => {
+    if (code.textContent.length > 32) code.classList.add("juicerdocs-code-long");
+  });
+
+  // ===== Heading permalinks =====
+  // The link sits inside the heading, so rules such as `h3 + pre` keep
+  // matching. The heading is given its own text as its name first; otherwise a
+  // screen reader would read the link's label as part of every heading.
+  // Following the link sets the address bar, and the click also copies it.
+  document.querySelectorAll("article h2[id], article h3[id], article h4[id]").forEach((h) => {
+    const text = h.textContent.trim();
+    if (!text) return;
+    h.setAttribute("aria-label", text);
+    const a = document.createElement("a");
+    a.className = "juicerdocs-heading-link";
+    a.href = "#" + h.id;
+    a.setAttribute("aria-label", words.headingLink + " " + text);
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+      '<path class="juicerdocs-heading-link-mark" stroke-linecap="round" stroke-linejoin="round" d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>' +
+      '<path class="juicerdocs-heading-link-done" stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>';
+    let timer = null;
+    a.addEventListener("click", async (e) => {
+      // Leave "open in a new tab" and friends to the browser.
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      try {
+        await navigator.clipboard.writeText(a.href);
+        a.classList.add("is-copied");
+        clearTimeout(timer);
+        timer = setTimeout(() => a.classList.remove("is-copied"), 1500);
+      } catch (err) { /* no clipboard: the address bar has the URL */ }
+    });
+    h.appendChild(a);
+  });
+
+  // ===== Wide tables =====
+  // A <table> cannot scroll by itself. Each one gets a wrapper that does, and
+  // the wrapper takes keyboard focus only while there is something to scroll.
+  // Without JavaScript the stylesheet makes the table its own scroller.
+  const scrollers = [];
+  document.querySelectorAll(".juicerdocs-content table").forEach((table) => {
+    if (table.closest(".juicerdocs-table-scroll")) return;
+    const box = document.createElement("div");
+    box.className = "juicerdocs-table-scroll";
+    table.parentNode.insertBefore(box, table);
+    box.appendChild(table);
+    scrollers.push(box);
+  });
+  function markScrollers() {
+    scrollers.forEach((box) => {
+      if (box.scrollWidth > box.clientWidth + 1) {
+        box.tabIndex = 0;
+        box.setAttribute("role", "region");
+        box.setAttribute("aria-label", words.table);
+      } else {
+        box.removeAttribute("tabindex");
+        box.removeAttribute("role");
+        box.removeAttribute("aria-label");
+      }
+    });
+  }
+  if (scrollers.length) {
+    markScrollers();
+    if ("ResizeObserver" in window) {
+      const sizes = new ResizeObserver(markScrollers);
+      scrollers.forEach((box) => sizes.observe(box));
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markScrollers);
+  }
+
+  // ===== Printing =====
+  // Paper cannot be clicked: unfold every <details> in the page for the print
+  // and fold the same ones again afterwards.
+  let unfolded = [];
+  window.addEventListener("beforeprint", () => {
+    unfolded = Array.from(document.querySelectorAll(".juicerdocs-content details:not([open])"));
+    unfolded.forEach((d) => { d.open = true; });
+    // The print stylesheet writes a link's address after it; mark the links
+    // that already read as their address.
+    document.querySelectorAll('.juicerdocs-content a[href^="http"]').forEach((link) => {
+      const bare = (u) => u.trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
+      if (bare(link.textContent) === bare(link.href)) link.setAttribute("data-bare-url", "");
+    });
+  });
+  window.addEventListener("afterprint", () => {
+    unfolded.forEach((d) => { d.open = false; });
+    unfolded = [];
   });
 
   // ===== Tabs widget — see {= tabs / tab =} shortcodes =====
   // Builds a button bar from the .juicer-tab-panel children of a
   // .juicer-tabs container; uses .is-active on both the button and
   // the panel to express which one is current.
-  document.querySelectorAll(".juicer-tabs[data-juicer-tabs]").forEach((root) => {
+  // Left / Right / Home / End move between tabs, as in any tab list.
+  document.querySelectorAll(".juicer-tabs[data-juicer-tabs]").forEach((root, n) => {
     const panels = Array.from(root.querySelectorAll(":scope > .juicer-tab-panel"));
     if (panels.length === 0) return;
     const bar = document.createElement("div");
     bar.className = "juicer-tabs-bar";
-    panels.forEach((panel, i) => {
-      const label = panel.dataset.tabLabel || `Tab ${i + 1}`;
+    bar.setAttribute("role", "tablist");
+    const buttons = panels.map((panel, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "juicer-tabs-button";
-      if (i === 0) {
-        btn.classList.add("is-active");
-        panel.classList.add("is-active");
-      }
-      btn.textContent = label;
-      btn.addEventListener("click", () => {
-        bar.querySelectorAll(".juicer-tabs-button").forEach((b) => b.classList.remove("is-active"));
-        panels.forEach((p) => p.classList.remove("is-active"));
-        btn.classList.add("is-active");
-        panel.classList.add("is-active");
-      });
+      btn.textContent = panel.dataset.tabLabel || `Tab ${i + 1}`;
+      btn.id = `juicer-tab-${n + 1}-${i + 1}`;
+      btn.setAttribute("role", "tab");
+      panel.id = panel.id || `juicer-tab-panel-${n + 1}-${i + 1}`;
+      btn.setAttribute("aria-controls", panel.id);
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", btn.id);
+      btn.addEventListener("click", () => select(i));
       bar.appendChild(btn);
+      return btn;
     });
+    function select(i) {
+      buttons.forEach((b, k) => {
+        b.classList.toggle("is-active", k === i);
+        b.setAttribute("aria-selected", String(k === i));
+        b.tabIndex = k === i ? 0 : -1;
+        panels[k].classList.toggle("is-active", k === i);
+      });
+    }
+    bar.addEventListener("keydown", (e) => {
+      const at = buttons.indexOf(document.activeElement);
+      const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: buttons.length - 1 }[e.key];
+      if (at < 0 || to === undefined) return;
+      e.preventDefault();
+      const next = (to + buttons.length) % buttons.length;
+      select(next);
+      buttons[next].focus();
+    });
+    select(0);
     root.insertBefore(bar, root.firstChild);
+    // The stylesheet hides inactive panels only once this mark is gone, so
+    // without the script every panel is shown.
     root.removeAttribute("data-juicer-tabs");
-  });
-
-  // ===== Sidebar active-link highlight =====
-  const here = location.pathname.replace(/\/+$/, "/") || "/";
-  document.querySelectorAll("[data-juicerdocs-nav-link]").forEach((a) => {
-    const href = a.getAttribute("href");
-    if (!href) return;
-    const norm = href.replace(/\/+$/, "/") || "/";
-    if (norm === here) a.classList.add("is-active");
   });
 
   // ===== "On this page" — active-heading highlight =====

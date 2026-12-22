@@ -15,13 +15,18 @@
   --border-soft:  #f1eef5;
   --fg:           #18181b;
   --fg-soft:      #27272a;
-  --muted:        #71717a;
+  --muted:        #696972;
 
   --brand:        #d61472;
   --brand-strong: #a30d57;
   --brand-soft:   #fce7f3;
   --accent:       #6f1f9e;
   --leaf:         #65a30d;
+  /* The brand as text on its own tint (inline code, the current sidebar
+     entry, badges). Pulled a step towards the text colour, because the plain
+     brand on --brand-soft falls just short of 4.5:1. Derived, so a site that
+     sets only `brand` gets a matching value. */
+  --brand-text:   color-mix(in srgb, var(--brand) 85%, var(--fg));
 
   --code-bg:      #faf7fa;
   --code-fg:      #1f1b24;

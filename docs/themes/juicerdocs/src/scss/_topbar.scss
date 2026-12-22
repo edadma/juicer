@@ -13,6 +13,10 @@
   -webkit-backdrop-filter: blur(8px);
 }
 
+@media (max-width: 639px) {
+  .juicerdocs-topbar-inner.juicerdocs-topbar-inner { gap: 0.5rem; }
+}
+
 .juicerdocs-topbar-inner {
   display: flex;
   align-items: center;
@@ -49,7 +53,16 @@
   line-height: 1;
 }
 @media (max-width: 639px) {
-  .juicerdocs-brand-name { display: none; }
+  /* The image alone names the site here. The text is clipped, not removed: it
+     is the home link's name for a screen reader. Without an image it stays. */
+  .juicerdocs-brand-logo + .juicerdocs-brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* Search trigger — a compact button in the topbar that opens the
@@ -113,7 +126,7 @@
   }
   .juicerdocs-search-trigger {
     flex: 0 0 auto;
-    margin: 0;
+    margin: 0 0 0 auto;
     padding: 0 0.5rem;
   }
 }
@@ -155,6 +168,8 @@
   border-bottom: 1px solid var(--border);
   flex: 0 0 auto;
 }
+/* The input draws no ring of its own: it fills the bar, so the bar shows it. */
+.juicerdocs-search-modal-bar:focus-within { box-shadow: inset 0 -2px 0 var(--brand); }
 
 .juicerdocs-search-modal-icon {
   width: 1.125rem;

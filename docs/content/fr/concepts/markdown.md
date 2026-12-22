@@ -122,9 +122,10 @@ Les encadrés de style GFM — `> [!NOTE]` / `> [!TIP]` / `> [!WARNING]` / `> [!
 > the type baked into a class name.
 
 > [!WARNING]
-> The shortcode-based callouts (`\[= note =]…\[= /note =]`) and the markdown-native
-> callouts above produce different HTML. The shortcodes are themed by juicerdocs
-> directly; the native ones are styled by Tailwind's typography defaults.
+> Les encadrés par shortcode (`\[= note =]…\[= /note =]`) et les encadrés natifs
+> du markdown ci-dessus produisent un HTML différent, mais juicerdocs leur donne la
+> même apparence. La forme native se lit aussi bien sur GitHub : préférez-la pour
+> les fichiers lus aux deux endroits.
 
 ## ID de titre automatiques
 

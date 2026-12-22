@@ -9,4 +9,5 @@
   {{ if .page.summary }}<div class="juicerdocs-lead">{{ markdownify .page.summary }}</div>{{ end }}
   {{ .content }}
 </article>
+{{ partial 'edit-link' . }}
 {{ end }}

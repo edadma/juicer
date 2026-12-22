@@ -8,7 +8,7 @@
 
 .juicerdocs-toc-title {
   margin: 0 0 0.75rem 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -37,7 +37,7 @@
   line-height: 1.4;
   word-break: break-word;
   overflow-wrap: anywhere;
-  transition: color 0.1s, border-color 0.1s;
+  transition: color 0.15s, border-color 0.15s;
 }
 .juicerdocs-toc-link:hover {
   color: var(--fg);

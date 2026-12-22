@@ -1,5 +1,5 @@
 /* ============================================================
- * 8. Breadcrumbs + prev/next
+ * 8. Breadcrumbs + edit link + prev/next
  * ============================================================ */
 
 .juicerdocs-breadcrumbs {
@@ -8,7 +8,8 @@
   margin-bottom: 1.5rem;
 }
 
-.juicerdocs-breadcrumbs ol {
+/* The element names lift these over the prose list rules, which come later. */
+nav.juicerdocs-breadcrumbs ol {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -17,7 +18,8 @@
   align-items: center;
   gap: 0.375rem;
 }
-.juicerdocs-breadcrumbs li {
+nav.juicerdocs-breadcrumbs li {
+  margin: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -38,8 +40,24 @@
   opacity: 0.6;
 }
 
+.juicerdocs-content > .juicerdocs-edit {
+  margin-top: 3rem;
+  font-size: 0.875rem;
+}
+.juicerdocs-content > .juicerdocs-edit + .juicerdocs-prevnext { margin-top: 1rem; }
+.juicerdocs-edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+}
+.juicerdocs-edit-link:hover { color: var(--brand); }
+.juicerdocs-edit-link svg { width: 1rem; height: 1rem; }
+
 .juicerdocs-prevnext {
   margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
@@ -59,8 +77,12 @@
 .juicerdocs-prevnext-card:hover {
   border-color: var(--brand);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   text-decoration: none;
+}
+@media (max-width: 479px) {
+  .juicerdocs-prevnext { grid-template-columns: 1fr; }
+  .juicerdocs-prevnext > div:empty { display: none; }
 }
 .juicerdocs-prevnext-card-next { text-align: right; }
 

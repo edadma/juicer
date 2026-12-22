@@ -1,0 +1,51 @@
+{{ // The sidebar for a site that sets `nav` in site.toml: a flat array of
+   // labels, content paths and `{ "Label" = "path" }` tables. A label opens a
+   // group that holds the pages after it, up to the next label.
+   //
+   // Each path is turned into the URL the page has by default and looked up in
+   // `.site.pagesByPath`, which supplies the frontmatter title. A page whose
+   // URL was moved by `[permalinks]` is not found that way; its label
+   // is then shown without a link, because a guessed link would be broken.
+   //
+   // Joining an entry gives its text, so an entry that equals its own text is a
+   // string and any other entry is a table. (The second, empty element is needed:
+   // after a string, a one-element list reads as an index.) }}
+<ul class="juicerdocs-nav-list">
+{{ open := false }}
+{{ for item <- $.site.nav }}
+  {{ path := '' }}{{ label := '' }}
+  {{ if item = (join '' [item, '']) }}
+    {{ if endsWith '.md' item or endsWith '.markdown' item or endsWith '.mkd' item or endsWith '.mkdn' item or endsWith '.mdown' item }}
+      {{ path := item }}
+    {{ else }}
+      {{ label := htmlEscape item }}
+    {{ end }}
+  {{ else }}
+    {{ for k, v <- item }}{{ label := htmlEscape k }}{{ path := v }}{{ end }}
+  {{ end }}
+  {{ if path = '' }}
+    {{ if open }}</ul></li>{{ end }}
+    <li class="juicerdocs-nav-section">
+      <span class="juicerdocs-nav-heading">{{ label }}</span>
+      <ul class="juicerdocs-nav-children">
+    {{ open := true }}
+  {{ else }}
+    {{ if not open }}<li class="juicerdocs-nav-section"><ul class="juicerdocs-nav-children">{{ open := true }}{{ end }}
+    {{ stem := join '.' (dropRight 1 (split '.' path)) }}
+    {{ url := replace '/_index/' '/' (join '' ['/', stem, '/']) }}
+    {{ if $.site.defaultLanguageInRoot }}
+      {{ prefix := join '' ['/', $.site.defaultLanguage, '/'] }}
+      {{ if startsWith prefix url }}{{ url := replace prefix '/' url }}{{ end }}
+    {{ end }}
+    {{ rec := $.site.pagesByPath[relURL url] }}
+    <li>
+      {{ if rec }}
+        <a href="{{ rec.url }}" data-juicerdocs-nav-link class="juicerdocs-nav-link">{{ if label = '' }}{{ rec.title }}{{ else }}{{ label }}{{ end }}</a>
+      {{ else }}
+        <span class="juicerdocs-nav-link">{{ if label = '' }}{{ path }}{{ else }}{{ label }}{{ end }}</span>
+      {{ end }}
+    </li>
+  {{ end }}
+{{ end }}
+{{ if open }}</ul></li>{{ end }}
+</ul>

@@ -67,6 +67,29 @@ La valeur par défaut pointe vers le `juicer-logo.png` fourni avec le thème —
 
 Le héros montre aussi un bouton secondaire « Star on GitHub » quand le `repoURL` de premier niveau est défini (voir [Référence de thématisation → Clés d'habillage à l'échelle du site](/fr/reference/theming/#clés-d-habillage-à-l-échelle-du-site)). Quand les **deux** sont désactivés — `getStarted` non défini et pas de `repoURL` — la rangée d'actions se replie entièrement et le héros se termine à son paragraphe de résumé (pas d'espace vide réservé).
 
+### Barre latérale
+
+| Clé                       | Type | Défaut  | Rôle |
+|---------------------------|------|---------|------|
+| `juicerdocs.sidebarOpen`  | bool | `false` | À true, toutes les sections de la barre latérale sont ouvertes au départ. Par défaut, seules le sont celles qui mènent à la page courante. |
+
+La barre latérale suit l'arborescence du contenu, ou le tableau `nav` quand `site.toml` en définit un. Un libellé de `nav` ouvre un groupe qui contient les pages qui le suivent. Une page qu'une règle `[permalinks]` a déplacée vers une autre URL est affichée sans lien.
+
+Le lecteur ouvre ou replie une section avec le bouton placé à côté de son nom, et ce choix dure autant que l'onglet du navigateur. Sans JavaScript, toutes les sections sont ouvertes.
+
+### Lien de modification
+
+| Clé                  | Type   | Défaut | Rôle |
+|----------------------|--------|--------|------|
+| `juicerdocs.editURL` | chaîne | (vide) | L'adresse web du répertoire de contenu dans l'éditeur du dépôt. Quand elle est définie, chaque page sauf l'accueil se termine par un lien « Modifier cette page ». |
+
+```toml
+[juicerdocs]
+editURL = "https://github.com/acme/project/edit/main/docs/content/"
+```
+
+Le chemin du fichier sous `contentDir` y est ajouté. Ce chemin est déduit de l'URL de la page : donnez donc à une page sa propre adresse complète avec `editURL` dans le frontmatter quand une règle `[permalinks]` la déplace ou que son fichier ne se termine pas par `.md`. `editURL: false` retire le lien, par exemple pour une page générée.
+
 ### Couleurs de marque (mode clair)
 
 | Clé                          | Type   | Défaut      | Quoi |
@@ -94,6 +117,36 @@ Celles-ci supplantent les valeurs du mode clair quand l'utilisateur bascule en m
 [= tip =]
 **Choisir une palette.** Un point de départ pratique : choisissez une teinte de marque, puis dérivez `brandStrong` (≈10 % plus sombre), `brandSoft` (teinte très claire à ~10 % de luminosité), `brandDark` (≈10 % plus clair — le mode sombre veut plus de luminance), `brandStrongDark` (légèrement plus clair encore), `brandSoftDark` (superposition transparente à ~12 % d'alpha). Des outils comme [oklch.com](https://oklch.com/) et [coolors.co](https://coolors.co/) rendent cela rapide.
 [= /tip =]
+
+## Icônes des cartes
+
+La page d'accueil affiche une carte par section de premier niveau. Nommez une icône dans le `_index.md` de la section :
+
+```yaml
+---
+title: Pour commencer
+icon: rocket
+---
+```
+
+Les noms sont `rocket`, `book`, `code`, `terminal`, `server`, `settings`, `shield`, `lock`, `key`, `package`, `puzzle`, `lightbulb`, `compass`, `help`, `chart`, `bolt`, `swap`, `list`, `globe`, `cloud`, `database`, `palette`, `layers`, `users` et `document`. Tout autre nom, ou l'absence de nom, donne une grille neutre. Pour ajouter les vôtres, remplacez `partials/card-icon.html`.
+
+## Sessions de terminal
+
+Utilisez le langage `console` pour un bloc qui montre des commandes et leur sortie. Son bouton de copie ne prend que les lignes commençant par `$ `, sans l'invite :
+
+```console
+$ juicer build \
+    -s docs
+$ ls _site
+index.html
+```
+
+Une commande continue après une barre oblique inverse en fin de ligne, et sur les lignes commençant par l'invite `> ` du shell. Un bloc sans ligne `$ ` est copié en entier.
+
+## Impression
+
+Une page imprimée se réduit à son article, en noir sur blanc : ni navigation ni boutons, les parties repliées et les onglets tous affichés, et l'adresse après chaque lien externe. Le code garde 80 colonnes sur papier A4 et Letter.
 
 ## Où atterrissent les valeurs
 

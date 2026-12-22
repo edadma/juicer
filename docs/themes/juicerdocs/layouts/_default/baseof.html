@@ -60,6 +60,14 @@
 
   {{ partial 'search-modal' . }}
 
-  <script src="{{ relURL (asset 'juicerdocs.js') }}"></script>
+  {{ // The script's own words, translated here because it cannot call i18n. }}
+  <script src="{{ relURL (asset 'juicerdocs.js') }}"
+          data-copy="{{ i18n .page.lang 'js_copy' }}"
+          data-copied="{{ i18n .page.lang 'js_copied' }}"
+          data-copy-error="{{ i18n .page.lang 'js_copy_error' }}"
+          data-copy-code="{{ i18n .page.lang 'js_copy_code' }}"
+          data-copy-commands="{{ i18n .page.lang 'js_copy_commands' }}"
+          data-heading-link="{{ i18n .page.lang 'js_heading_link' }}"
+          data-table="{{ i18n .page.lang 'js_table' }}"></script>
 </body>
 </html>

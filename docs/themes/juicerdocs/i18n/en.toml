@@ -29,6 +29,19 @@ hint_close    = "to close"
 nav_prev = "Previous"
 nav_next = "Next"
 
+# Page chrome
+toc_title = "On this page"
+edit_page = "Edit this page"
+
+# Strings the theme's script shows
+js_copy          = "Copy"
+js_copied        = "Copied!"
+js_copy_error    = "Error"
+js_copy_code     = "Copy code"
+js_copy_commands = "Copy commands"
+js_heading_link  = "Copy link to section:"
+js_table         = "Table, scrolls sideways"
+
 # Home hero + section listings
 hero_get_started = "Get started"
 hero_star_github = "Star on GitHub"
